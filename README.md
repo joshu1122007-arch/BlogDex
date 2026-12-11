@@ -1,63 +1,79 @@
-# BlogDex setup / restore connection
+# BlogDex – Social Blogging Platform
 
-## Announcements and free translation
+**BlogDex** is a modern, full-stack social blogging platform designed to bring content creation, social networking, and community interaction together in one place.
 
-Anyone can include `#announcement` in a post to display an Announcement badge (case insensitive, exact hashtag). This is a user-applied label, not an admin verification badge. No database migration is needed.
+The platform allows users to express their thoughts, publish posts, discover content, connect with other users, and interact with a growing online community. It combines traditional blogging functionality with social networking features to create an engaging and interactive experience.
 
-Every post has a Translate control with 80+ source/target language choices, including Hindi, Tamil, Telugu, Malayalam, Kannada, Marathi, Bengali, Gujarati, Punjabi, Urdu, and major world languages. Choose the actual original language before translating. The original text stays visible and unchanged; translations appear separately with right-to-left script support.
+## Key Features
 
-Translation uses the free MyMemory API directly from the browser: no key, paid subscription, new Supabase tables, or server configuration. Supported pairs and translation quality vary by provider; not every offered pair is guaranteed. Text is sent to MyMemory only when the reader clicks Translate. It is not submitted through MyMemory's contribution endpoint.
+- **User Authentication:** Secure user registration, login, email verification, and password recovery.
+- **Content Creation:** Publish text-based posts with optional image uploads.
+- **Social Interactions:** Like, comment on, bookmark, and share posts.
+- **Personalized Feeds:** Separate For You and Following feeds.
+- **Explore & Discover:** Search for users, posts, and hashtags.
+- **Multilingual Translation:** Translate posts into 80+ available languages using the MyMemory Translation API.
+- **User Profiles:** Create and customize profiles with personal information and profile details.
+- **Real-Time Notifications:** Stay updated about likes, comments, and new followers.
+- **Collections:** Save and organize bookmarked posts.
+- **Admin Dashboard:** Manage users, moderate content, review reports, and maintain community standards.
+- **Responsive Interface:** Custom-designed interface with dark and light themes.
 
-MyMemory limits anonymous free usage to 5,000 characters/day and each request to 500 UTF-8 bytes. Long posts are split into smaller segments; results are cached in memory for this tab. Exceeding the free quota shows an error; there is no paid fallback. Chunking may reduce sentence context. See [API specifications](https://mymemory.translated.net/doc/spec.php) and [usage limits](https://mymemory.translated.net/doc/usagelimits.php).
+## Technology Stack
 
-Deploy with `npx vercel --prod`. Local development works with the same browser API calls. Check with `node scripts/check-translation.mjs` and `npm run build`.
+| Category | Technologies |
+|---|---|
+| Frontend | React.js, JavaScript, JSX |
+| Web Technologies | HTML5, CSS3 |
+| Backend | Supabase |
+| Database | PostgreSQL |
+| Authentication | Supabase Auth |
+| Storage | Supabase Storage |
+| Real-Time | Supabase Realtime |
+| Routing | React Router |
+| Build Tool | Vite |
+| External API | MyMemory Translation API |
+| Deployment | Vercel |
 
-BlogDex supports text posts with one optional JPG, PNG, or WebP image (up to 5 MB). Videos are disabled. Posts still require a text caption. Profile avatars use initials.
+## Architecture
 
-## Existing project: enable images
+BlogDex follows a client-server architecture using a Backend-as-a-Service (BaaS) approach.
 
-In PowerShell inside this folder:
+The frontend is developed as a React Single Page Application (SPA), using reusable components, React Hooks, Context API, and client-side routing.
 
-```powershell
-Get-Content -Raw .\supabase\images.sql | Set-Clipboard
-```
+Supabase provides backend infrastructure, including authentication, database management, file storage, and real-time subscriptions.
 
-Open your Supabase project → SQL Editor → New query. Paste and run. This creates the private `blogdex-images` bucket, adds the image column, and sets upload/read/delete permissions. Existing text and accounts are preserved. Do not rerun `remove-media.sql` after enabling images.
+PostgreSQL manages relational data through structured tables, primary and foreign keys, database views, functions, triggers, and Row Level Security (RLS) policies.
 
-For a brand new Supabase project, run `supabase/schema.sql` first, then `supabase/images.sql`. Existing accounts and data cannot be restored by running SQL if you deleted the previous project. Create accounts again or restore your backup.
+## Database Design
 
-## Supabase connection
+The application uses PostgreSQL with dedicated tables for:
 
-Local `.env` already contains:
+- User Profiles
+- Posts
+- Likes
+- Comments
+- Follows
+- Bookmarks
+- Notifications
+- Reports
+- Administrative Activity Logs
 
-```dotenv
-VITE_SUPABASE_URL=https://hntpnkuxggdzlyskjjtf.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_UHtTqOw7_mdSu3raK-_zDg_Q-kn444y
-```
+Database views simplify frequently required queries, while triggers automate notification generation and other database operations.
 
-If removed, add both variables in Vercel → blogdex → Settings → Environment Variables, for Production (and Preview/Development if needed). No separate Vercel Supabase integration is required. If the Supabase project was deleted, replace both values locally and on Vercel with the new project's URL and publishable key. If paused, resume it in Supabase Dashboard.
+## Security
 
-Then deploy the updated app and environment:
+- Supabase authentication and session management.
+- PostgreSQL Row Level Security (RLS).
+- User-specific data access policies.
+- Private image storage with temporary signed URLs.
+- Database-level authorization for administrative operations.
 
-```powershell
-npx vercel --prod
-```
+## Project Objective
 
-If you unlinked Vercel locally, first run `npx vercel link` and choose the existing lowercase `blogdex` project.
+The primary objective of BlogDex is to create an interactive blogging ecosystem where users can share ideas, communicate, discover content, and connect across language barriers.
 
-## Email confirmation
+The project demonstrates practical implementation of full-stack web development, relational database management, API integration, authentication, application architecture, and database-level security.
 
-Supabase → Authentication → URL Configuration:
-- Site URL: `https://blogdex.vercel.app`
-- Redirect URLs: `https://blogdex.vercel.app/**` (and `http://localhost:5173/**` for local development).
+---
 
-The confirmation email template should link to `{{ .ConfirmationURL }}`. Expired or already used links require a fresh email: enter your email on the login screen and click **Need a new confirmation link?**. Try logging in first if you may already have confirmed.
-
-## Checks
-
-```powershell
-node scripts/check-images.mjs
-npm run build
-```
-
-Images use one-hour signed links. An already issued link can remain usable until it expires after moderation. Live database policies and email delivery must be checked on your Supabase project.
+**BlogDex – A little less noise. A little more connection.**
